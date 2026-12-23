@@ -17,6 +17,7 @@ h1,h2{font-family:Lalezar,Tahoma,sans-serif}
 .paper{background:var(--paper);border-radius:32px;border:3px dashed #ff9dbf}
 .row.done b{text-decoration:line-through;opacity:.55}
 .mark{font-size:22px;color:var(--love)}
+.head,.fin,.rest{min-height:48px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:min(90%,360px);background:var(--paper);color:var(--love);border:3px solid #ff9dbf;border-radius:28px;padding:14px 18px;text-align:center;font-weight:700;box-shadow:0 10px 30px #0005;z-index:30;opacity:0;pointer-events:none}
 .fly{position:fixed;pointer-events:none;z-index:25}
 .bow{display:inline-block;animation:beat 1.4s ease-in-out infinite}
@@ -37,6 +38,7 @@ h1{text-shadow:0 2px 12px #7a1f48}
 <div id="photo" aria-hidden="true"></div>
 <main class="max-w-xl mx-auto px-3 pb-10">
 <h1 class="text-4xl text-white text-center pt-6 pb-4"><span class="bow">🎀</span> دفتر تمرین خوشگلم <span class="bow">🌸</span></h1>
+<p id="hello" class="text-white text-center font-bold leading-8 pb-4" style="text-shadow:0 2px 8px #5a1236"></p>
 <nav id="tabs" role="tablist" class="grid gap-2 pb-4"></nav>
 <section class="paper p-4 shadow-2xl" role="tabpanel">
 <h2 id="title" class="sr-only" style="color:var(--love)"></h2>
@@ -46,6 +48,7 @@ h1{text-shadow:0 2px 12px #7a1f48}
 <div id="list"></div>
 </section>
 </main>
+<div id="love" class="hidden fixed inset-0 z-40 grid place-items-center p-6 overflow-auto" style="background:#5a1236bf"><div class="paper p-6 text-center max-w-sm"><p class="bow text-5xl">💌</p><p class="py-4 font-bold leading-8">خوشگلم، این دفتر فقط مال خودته. لازم نیست بی‌نقص باشی، همین که شروع می‌کنی بهت افتخار می‌کنم. مراقب خودت باش، اگه جاییت درد گرفت همون‌جا وایسا. هر حرکتی که تموم کنی، من اینجا برات دست می‌زنم ♥</p><button id="go" class="rounded-full px-8 py-3 font-bold text-white" style="background:#c4487a">بزن بریم</button></div></div>
 <div id="toast" role="status"></div>
 <button id="clock" class="hidden fixed left-3 rounded-full px-4 py-2 font-bold text-white shadow-xl" style="background:#a82f62;z-index:35;top:calc(12px + env(safe-area-inset-top,0px))"></button>
 <script>
@@ -153,6 +156,10 @@ function rest(){const c=$('clock'),end=Date.now()+60000;clearInterval(tick);c.cl
     clearInterval(tick);c.classList.add('hidden');say('استراحت تموم شد خوشگلم، بزن بریم ست بعدی 💪💕');navigator.vibrate&&navigator.vibrate(300);};
   run();tick=setInterval(run,500);}
 $('clock').onclick=()=>{clearInterval(tick);$('clock').classList.add('hidden')};
+function next(r){if(!r.isConnected)return;const rows=[...$('list').children],i=rows.indexOf(r);
+  const nx=rows.slice(i+1).concat(rows).find(x=>!x.classList.contains('done'));
+  const open=(x,on)=>{x.querySelector('.note').classList.toggle('hidden',!on);x.querySelector('.head').setAttribute('aria-expanded',on)};
+  open(r,false);if(nx){open(nx,true);nx.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});}}
 $('reset').onclick=()=>{delete saved.d[cur];store('done',saved);show(cur)};
 days.forEach((d,i)=>{const b=document.createElement('button');b.className='tab rounded-xl px-3 py-2 text-sm font-bold';b.role='tab';b.textContent=d[1];b.onclick=()=>show(i);$('tabs').append(b)});
 $('list').onclick=e=>{const r=e.target.closest('.row');if(!r)return;
@@ -162,7 +169,8 @@ $('list').onclick=e=>{const r=e.target.closest('.row');if(!r)return;
   const fin=e.target.closest('.fin');if(!fin)return;
   const on=r.classList.toggle('done');fin.textContent=on?'برگردوندن تیک':'تمومش کردم ♥';r.querySelector('.mark').textContent=on?'♥':'♡';save();count();if(!on)return;
   const done=!$('list').querySelector('.row:not(.done)');
-  say(done?'تموم شد عشقم! تو فوق‌العاده‌ای، حالا بیا بغلم 🥰🏆':msgs[m++%msgs.length]);
+  say(done?'تموم شد عشقم! تو فوق‌العاده‌ای، حالا بیا بغلم 🥰🏆':$('list').querySelectorAll('.done').length===Math.ceil($('list').children.length/2)?'نصفش تموم شد عشقم! دیگه چیزی نمونده 🥹💗':msgs[m++%msgs.length]);
+  setTimeout(()=>next(r),900);
   if(calm)return;
   r.animate([{transform:'scale(1)'},{transform:'scale(1.05) rotate(-1deg)'},{transform:'scale(.98) rotate(1deg)'},{transform:'none'}],450);
   if(done)for(let k=0;k<60;k++)setTimeout(()=>fly(pick(['💖','💕','🌷','🎉','😘']),Math.random()*95,-5,105,2500),k*40);const q=r.getBoundingClientRect();
@@ -170,6 +178,11 @@ $('list').onclick=e=>{const r=e.target.closest('.row');if(!r)return;
   h.style.left=(e.clientX||q.left+q.width/2)+'px';h.style.top=(e.clientY||q.top)+'px';document.body.append(h);
   h.animate([{opacity:1},{opacity:0,transform:`translate(${Math.random()*120-60}px,${-40-Math.random()*80}px) scale(1.4)`}],800).onfinish=()=>h.remove()}};
 show(days[load('tab')]?load('tab'):0);
+const now=new Date(),hr=now.getHours();
+const love=['امروز هم دلم پیش توئه','لبخند تو قشنگ‌ترین قسمت روز منه','هرچقدر تونستی کافیه، من بهت افتخار می‌کنم','قوی بودن خیلی بهت میاد','بعد تمرین خبرم کن، منتظرم'];
+$('hello').textContent=(hr<5?'هنوز بیداری خوشگلم؟ 🌙':hr<12?'صبح بخیر خوشگلم ☀️':hr<17?'ظهر بخیر عزیزم 🌷':'عصر بخیر عسلم 🌙')+' '+love[now.getDate()%love.length];
+if(load('seen')!==today)$('love').classList.remove('hidden');
+$('go').onclick=()=>{$('love').classList.add('hidden');store('seen',today);};
 </script>
 </body>
 </html>
