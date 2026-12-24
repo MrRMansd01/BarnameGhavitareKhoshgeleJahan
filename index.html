@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>دفتر تمرین خوشگلم</title>
+<title>index</title>
 <meta name="claude:search" content="برنامه تمرین باشگاه به فارسی در چهار دسته با ست و تکرار. با لمس هر حرکت یک نکته‌ی محبت‌آمیز باز می‌شود و تایمر استراحت، نوار پیشرفت و نامه‌ی روزانه دارد. رنگ آسمان پشت صفحه و سلام بالا با ساعت روز عوض می‌شود و حرکت‌های زمان‌دار استاپ‌واچ دارند.">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -17,6 +17,9 @@ h1,h2{font-family:Lalezar,Tahoma,sans-serif}
 .paper{background:var(--paper);border-radius:32px;border:3px dashed #ff9dbf}
 .row.done b{text-decoration:line-through;opacity:.55}
 .mark{font-size:22px;color:var(--love)}
+.lvl{border:2px solid var(--love);border-radius:99px;padding:0 12px;min-height:48px;font-weight:700}
+.lvl.on{background:#c4487a;color:#fff}
+.kg{width:5.5rem;min-height:48px;text-align:center;font-size:18px;border:2px solid var(--love);border-radius:14px;background:transparent}
 .head,.fin,.rest,.sw button{min-height:48px}
 #sky.day .star,#sky.day .shoot{display:none}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:min(90%,360px);background:var(--paper);color:var(--love);border:3px solid #ff9dbf;border-radius:28px;padding:14px 18px;text-align:center;font-weight:700;box-shadow:0 10px 30px #0005;z-index:30;opacity:0;pointer-events:none}
@@ -53,6 +56,7 @@ h1{text-shadow:0 2px 12px #7a1f48}
 <h1 class="text-4xl text-white text-center pt-2 pb-4"><span class="bow">🎀</span> دفتر تمرین خوشگلم <span class="bow">🌸</span></h1>
 <p id="hello" class="text-white text-center font-bold leading-8 pb-4" style="text-shadow:0 2px 8px #5a1236"></p>
 <button id="again" class="block mx-auto mb-4 rounded-full px-5 py-3 font-bold" style="background:var(--paper);color:var(--love)">💌 نامه‌ی امروز</button>
+<div id="session" class="paper sticky z-10 flex flex-wrap items-center justify-center gap-2 p-2 mb-3" style="top:env(safe-area-inset-top,0px)"><p id="sinfo" class="font-bold px-2"></p><button id="start" class="rounded-full px-4 py-3 font-bold text-white" style="background:#c4487a">▶ شروع تمرین</button><button id="exit" class="rounded-full px-4 py-3 font-bold border-2" style="border-color:var(--love)">🚪 خروج</button></div>
 <nav id="tabs" role="tablist" class="grid gap-2 pb-4"></nav>
 <section class="paper p-4 shadow-2xl" role="tabpanel">
 <h2 id="title" class="sr-only" style="color:var(--love)"></h2>
@@ -63,8 +67,9 @@ h1{text-shadow:0 2px 12px #7a1f48}
 </section>
 </main>
 <div id="love" class="hidden fixed inset-0 z-40 grid place-items-center p-6 overflow-auto" style="background:#5a1236bf"><div class="paper p-6 text-center max-w-sm"><p class="bow text-5xl">💌</p><p id="letter" class="py-4 font-bold leading-8">خوشگلم، این دفتر فقط مال خودته. لازم نیست بی‌نقص باشی، همین که شروع می‌کنی بهت افتخار می‌کنم. مراقب خودت باش، اگه جاییت درد گرفت همون‌جا وایسا. هر حرکتی که تموم کنی، من اینجا برات دست می‌زنم ♥</p><button id="go" class="rounded-full px-8 py-3 font-bold text-white" style="background:#c4487a">بزن بریم</button></div></div>
+<div id="bye" class="hidden fixed inset-0 z-40 grid place-items-center p-6 overflow-auto" style="background:#1d0b3de6"><div class="paper p-6 text-center max-w-sm w-full"><p class="bow text-5xl">🏆</p><p id="sum" class="py-4 font-bold leading-8"></p><button id="quit" class="rounded-full px-6 py-3 font-bold text-white" style="background:#c4487a">🚪 ثبت و خروج</button> <button id="back" class="rounded-full px-5 py-3 font-bold border-2" style="border-color:var(--love)">برگرد</button></div></div>
 <div id="toast" role="status"></div>
-<button id="clock" class="hidden fixed left-3 rounded-full px-4 py-2 font-bold text-white shadow-xl" style="background:#a82f62;z-index:35;top:calc(12px + env(safe-area-inset-top,0px))"></button>
+<button id="clock" class="hidden fixed left-3 rounded-full px-4 py-2 font-bold text-white shadow-xl" style="background:#a82f62;z-index:35;top:calc(96px + env(safe-area-inset-top,0px))"></button>
 <script>
 const days=[
 ['روز ۱','مشترک جلو بازو، پشت بازو و پهلو',`جلو بازو لاری دستگاه|۳×۱۲|پشت بازوت از بالشتک جدا نشه
@@ -142,7 +147,7 @@ function show(i){
   [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-selected',i===j));
   $('title').textContent=days[i][1];
   $('list').innerHTML=days[i][2].split('\n').map((l,n)=>{const[a,s,t]=l.split('|');
-    return `<div class="row py-3"><button class="head flex w-full text-right justify-between items-center gap-3" aria-expanded="false"><span><span class="mark">♡</span> <b>${a}</b></span><b dir="rtl" class="whitespace-nowrap text-sm">${s}</b></button><div class="note hidden text-center pt-3"><p class="font-bold" style="color:var(--love)">💌 ${t} ${nick[n%3]} ♥</p>${watch(s)}<button class="rest mt-3 ml-2 rounded-full px-4 py-2 font-bold border-2" style="border-color:var(--love)">⏱ استراحت ۶۰ ثانیه</button><button class="fin mt-3 rounded-full px-6 py-2 font-bold text-white" style="background:#c4487a">تمومش کردم ♥</button></div></div>`}).join('');
+    return `<div class="row py-3"><button class="head flex w-full text-right justify-between items-center gap-3" aria-expanded="false"><span><span class="mark">♡</span> <b>${a}</b></span><b dir="rtl" class="whitespace-nowrap text-sm">${s}</b></button><div class="note hidden text-center pt-3"><p class="font-bold" style="color:var(--love)">💌 ${t} ${nick[n%3]} ♥</p>${watch(s)}${logbox(a,s)}<button class="rest mt-3 ml-2 rounded-full px-4 py-2 font-bold border-2" style="border-color:var(--love)">⏱ استراحت ۶۰ ثانیه</button><button class="fin mt-3 rounded-full px-6 py-2 font-bold text-white" style="background:#c4487a">تمومش کردم ♥</button></div></div>`}).join('');
   [...$('list').children].forEach((r,n)=>{if((saved.d[i]||[]).includes(n)){r.classList.add('done');r.querySelector('.mark').textContent='♥';r.querySelector('.fin').textContent='برگردوندن تیک';}});
   count();
   if(!calm)[...$('list').children].forEach((r,n)=>r.animate([{opacity:0,transform:'translateX(30px)'},{opacity:1,transform:'none'}],{duration:350,delay:n*35,fill:'backwards'}));
@@ -199,10 +204,29 @@ function press(t,w){const q=c=>w.querySelector(c);
     q('.play').textContent=end?'▶ از اول':'▶ شروع ست بعد';
     say(end?'همه‌ی ست‌ها رو زدی عشقم! حالا بزن «تمومش کردم» 🥹🏆':`آفرین خوشگلم، ست ${fa(k)} تموم شد 💪💕`);
   },200);}
+let logs=load('log')||{};
+const LV=['','😊 آسون','😅 متوسط','🥵 سخت'];
+const cheer=['','آسون بود؟ اگه فرمت خوب بود، دفعه‌ی بعد یه کم سنگین‌ترش کن خوشگلم 💪','عالیه عزیزم، همین‌طوری ادامه بده 💕','سخت بود و بازم انجامش دادی؟ بهت افتخار می‌کنم عسلم 🥹'];
+const faNum=x=>String(x).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function past(e){if(!e.sets)return e.w?faNum(e.w)+' کیلو':'';
+  return e.sets.map((v,i)=>v&&(v.w||v.r)?`ست ${fa(i+1)}: ${v.w?faNum(v.w)+' کیلو':''} ${v.r?faNum(v.r)+' تا':''}`:'').filter(Boolean).join('، ');}
+function setRows(s,t,L){const [n,reps]=s.split('×'),timed=/دقیقه|ثانیه/.test(s),prev=(L.filter(e=>e.d!==today).pop()||{}).sets||[],wide='width:5.5rem';
+  const box=(i,f,val,hint,label)=>`<input class="kg" data-i="${i}" data-f="${f}" inputmode="decimal" value="${val||''}" placeholder="${hint||''}" aria-label="${label} ست ${i+1}">`;
+  return `<div class="flex justify-center gap-2 text-sm font-bold"><span class="w-12"></span><span style="${wide}">کیلو</span>${timed?'':`<span style="${wide}">تکرار</span>`}</div>`+
+  Array.from({length:num(n)},(_,i)=>{const v=(t.sets||[])[i]||{},p=prev[i]||{};
+    return `<div class="flex items-center justify-center gap-2 py-1"><span class="w-12 text-sm font-bold">ست ${fa(i+1)}</span>${box(i,'w',v.w,p.w,'وزنه')}${timed?'':box(i,'r',v.r,reps,'تکرار')}</div>`;}).join('');}
+function logbox(a,s){if(/دقیقه|ثانیه/.test(s))return '';const L=logs[a]||[],t=L.find(e=>e.d===today)||{};
+  const old=L.filter(e=>e.d!==today).slice(-3).reverse().map(e=>`${new Date(e.d).toLocaleDateString('fa-IR',{day:'numeric',month:'long'})}: ${past(e)} ${LV[e.h]||''}`).join('<br>');
+  return `<div class="log mt-3 rounded-2xl border-2 p-3" data-ex="${a}" style="border-color:var(--line)"><p class="text-sm pb-2">${old?'دفعه‌های قبل:<br>'+old:'هنوز سابقه‌ای نداری'}</p>${setRows(s,t,L)}<p class="text-sm py-2">چقدر سخت بود؟</p><div class="flex flex-wrap justify-center gap-2">${[1,2,3].map(l=>`<button class="lvl${t.h===l?' on':''}" data-l="${l}" aria-pressed="${t.h===l}">${LV[l]}</button>`).join('')}</div></div>`;}
+function saveLog(box,patch){const L=logs[box.dataset.ex]=logs[box.dataset.ex]||[];let t=L.find(e=>e.d===today);if(!t){t={d:today};L.push(t);}Object.assign(t,patch);if(L.length>12)L.shift();store('log',logs);}
+$('list').oninput=e=>{const k=e.target.closest('.kg');if(!k)return;k.value=k.value.replace(/[^\d۰-۹٠-٩.٫]/g,'');const box=k.closest('.log'),t=(logs[box.dataset.ex]||[]).find(x=>x.d===today)||{},sets=[...(t.sets||[])];
+  sets[k.dataset.i]={...sets[k.dataset.i],[k.dataset.f]:k.value};saveLog(box,{sets});};
 days.forEach((d,i)=>{const b=document.createElement('button');b.className='tab rounded-xl px-3 py-2 text-sm font-bold';b.role='tab';b.textContent=d[1];b.onclick=()=>show(i);$('tabs').append(b)});
 $('list').onclick=e=>{const r=e.target.closest('.row');if(!r)return;
   if(e.target.closest('.head')){const note=r.querySelector('.note'),open=!note.classList.toggle('hidden');r.querySelector('.head').setAttribute('aria-expanded',open);
     if(open&&!calm)note.animate([{opacity:0,transform:'scale(.6) rotate(-3deg)'},{opacity:1,transform:'scale(1.05)'},{opacity:1,transform:'none'}],450);return;}
+  const lv=e.target.closest('.lvl');
+  if(lv){const box=lv.closest('.log'),h=+lv.dataset.l;saveLog(box,{h});box.querySelectorAll('.lvl').forEach(b=>{b.classList.toggle('on',b===lv);b.setAttribute('aria-pressed',b===lv)});say(cheer[h]);return;}
   const w=e.target.closest('.sw');if(w){press(e.target,w);return;}
   if(e.target.closest('.rest')){rest();return;}
   const fin=e.target.closest('.fin');if(!fin)return;if(sw&&r.contains(sw))halt();
@@ -231,6 +255,19 @@ function mood(){const h=new Date().getHours(),i=h<5||h>=20?3:h<12?0:h<17?1:2,[ti
   $('sky').style.background=`linear-gradient(${sky})`;$('sky').classList.toggle('day',i<2);
   document.querySelectorAll('main svg>circle').forEach(c=>c.setAttribute('fill',orb));}
 mood();setInterval(mood,60000);
+let ses=load('ses'),hist=load('hist')||[];
+if(ses&&Date.now()-ses>6*36e5)ses=null;
+const hm=ms=>new Date(ms).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+const span=ms=>{const t=ms/1000|0;return [t/3600|0,t/60%60|0,t%60].map(v=>v.toLocaleString('fa-IR',{minimumIntegerDigits:2})).join(':')};
+function paint(){$('sinfo').textContent=ses?`شروع ${hm(ses)}، ⏱ ${span(Date.now()-ses)}`:'آماده‌ای خوشگلم؟';$('start').classList.toggle('hidden',!!ses);}
+$('start').onclick=()=>{ses=Date.now();store('ses',ses);paint();say('بزن بریم خوشگلم، من پیشتم 💪💕');};
+$('exit').onclick=()=>{const end=Date.now(),last=hist[hist.length-1];
+  $('sum').innerHTML=(ses?`خسته نباشی عشقم 🥹<br>شروع: ${hm(ses)}<br>پایان: ${hm(end)}<br>مدت تمرین: ${span(end-ses)}<br>حرکت‌های انجام‌شده: ${fa((saved.d[cur]||[]).length)} از ${fa(days[cur][2].split('\n').length)}`:'داری میری خوشگلم؟ زود برگرد 💕')+(last?`<br>تمرین قبلی: ${new Date(last.s).toLocaleDateString('fa-IR',{day:'numeric',month:'long'})}، ${span(last.e-last.s)}`:'');
+  $('bye').classList.remove('hidden');};
+$('back').onclick=()=>$('bye').classList.add('hidden');
+$('quit').onclick=()=>{if(ses){hist=hist.concat({s:ses,e:Date.now()}).slice(-30);store('hist',hist);ses=null;store('ses',null);}paint();$('bye').classList.add('hidden');
+  if(window.App)setTimeout(()=>App.exit(),600);else say('ثبت شد خوشگلم، حالا می‌تونی صفحه رو ببندی 👋💕');};
+paint();setInterval(paint,1000);
 const letters=[
 'خوشگلم، امروز فقط یه قدم از دیروز جلوتر باش، همینم برای من کلی افتخاره ♥',
 'عزیزم، اگه امروز حوصله نداشتی عیبی نداره. آروم با حرکت اول شروع کن، من کنارتم 🌷',
